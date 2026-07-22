@@ -78,33 +78,35 @@ export const Dashboard = () => {
   return (
     <div className="space-y-6">
       {/* Top Welcome Header Card */}
-      <Card className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border-0 shadow-elevated p-6">
+      <Card className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white border-0 shadow-elevated p-4 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
+          <div className="space-y-1.5">
+            <h2 className="text-lg sm:text-2xl font-bold tracking-tight text-white leading-snug">
               Welcome back, {user?.name}! 👋
             </h2>
-            <p className="text-sm text-slate-300">
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Your daily 1.5% ROI package is active. Track growth and multi-level team commissions.
             </p>
           </div>
 
-          <div className="flex items-center space-x-3 shrink-0">
-            <div className="flex items-center space-x-2 bg-white/10 backdrop-blur-md rounded-xl px-3 py-2 border border-white/10 text-xs">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 shrink-0 pt-1 sm:pt-0">
+            <div className="flex items-center justify-between sm:justify-start space-x-2 bg-white/10 backdrop-blur-md rounded-xl px-3.5 py-2 border border-white/10 text-xs w-full sm:w-auto">
               <span className="text-slate-300 font-medium">Ref Code:</span>
-              <span className="font-mono font-bold text-emerald-400">{user?.referralCode}</span>
-              <button
-                onClick={copyReferralLink}
-                className="p-1 hover:text-emerald-400 transition-colors"
-                title="Copy Referral Link"
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
-              </button>
+              <div className="flex items-center space-x-1.5">
+                <span className="font-mono font-bold text-emerald-400">{user?.referralCode}</span>
+                <button
+                  onClick={copyReferralLink}
+                  className="p-1 hover:text-emerald-400 transition-colors"
+                  title="Copy Referral Link"
+                >
+                  {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
 
-            <Link to="/investments">
-              <Button variant="primary" className="bg-brand-600 hover:bg-brand-500 text-white font-semibold">
-                <PlusCircle className="mr-2 h-4 w-4" /> New Investment
+            <Link to="/investments" className="w-full sm:w-auto">
+              <Button variant="primary" className="w-full sm:w-auto bg-brand-600 hover:bg-brand-500 text-white font-semibold whitespace-nowrap py-2.5 sm:py-2">
+                <PlusCircle className="mr-2 h-4 w-4 shrink-0" /> New Investment
               </Button>
             </Link>
           </div>
