@@ -38,13 +38,16 @@ export class InvestmentRepository {
       Investment.countDocuments(query),
     ]);
 
+    const totalPages = Math.ceil(total / limit) || 1;
     return {
       investments,
       pagination: {
         total,
         page,
         limit,
-        pages: Math.ceil(total / limit) || 1,
+        totalPages,
+        hasNext: page < totalPages,
+        hasPrevious: page > 1,
       },
     };
   }

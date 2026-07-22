@@ -28,13 +28,16 @@ export class ROIHistoryRepository {
       ROIHistory.countDocuments(query),
     ]);
 
+    const totalPages = Math.ceil(total / limit) || 1;
     return {
       roiHistory,
       pagination: {
         total,
         page,
         limit,
-        pages: Math.ceil(total / limit) || 1,
+        totalPages,
+        hasNext: page < totalPages,
+        hasPrevious: page > 1,
       },
     };
   }

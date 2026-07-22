@@ -3,6 +3,8 @@ import { roundCurrency } from '../helpers/financial.helper.js';
 import { UserRepository } from '../repositories/user.repository.js';
 import { ReferralIncomeRepository } from '../repositories/referralIncome.repository.js';
 import { WalletTransactionRepository } from '../repositories/walletTransaction.repository.js';
+import { ReferralIncome } from '../models/referralIncome.model.js';
+import { User } from '../models/user.model.js';
 import { logger } from '../utils/logger.js';
 
 export class ReferralService {
@@ -91,11 +93,11 @@ export class ReferralService {
     const rootUser = await UserRepository.findById(userId);
     if (!rootUser) return null;
 
-    const buildTree = async (parentUser) => {
+    const buildTree = async (parentUser, currentDepth = 1) => {
       const directChildren = await UserRepository.findDirectReferrals(parentUser._id);
-      
+
       const childrenWithTrees = await Promise.all(
-        directChildren.map(async (child) => await buildTree(child))
+        directChildren.map(async (child) => await buildTree(child, currentDepth + 1))
       );
 
       return {
@@ -105,11 +107,59 @@ export class ReferralService {
         referralCode: parentUser.referralCode,
         walletBalance: parentUser.walletBalance,
         totalInvested: parentUser.totalInvested,
+        level: currentDepth,
         childrenCount: directChildren.length,
         children: childrenWithTrees,
       };
     };
 
-    return buildTree(rootUser);
+    return buildTree(rootUser, 1);
+  }
+
+  /**
+   * Get direct level-1 referrals for a user
+   */
+  static async getDirectReferrals(userId) {
+    return UserRepository.findDirectReferrals(userId);
+  }
+
+  /**
+   * Get referral earnings & team volume breakdown summary by levels 1 to 5
+   */
+  static async getReferralSummary(userId) {
+    // Aggregation pipeline to group income by level (Level 1..5)
+    const levelEarnings = await ReferralIncome.aggregate([
+      { $match: { beneficiaryId: userId } },
+      {
+        $group: {
+          _id: '$level',
+          totalAmount: { $sum: '$amount' },
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    // Calculate total team size via sponsorsPath array match
+    const totalTeamSize = await User.countDocuments({ sponsorsPath: userId });
+    const directReferralsCount = await User.countDocuments({ referredBy: userId });
+
+    const breakdown = REFERRAL_COMMISSIONS.map((config) => {
+      const match = levelEarnings.find((item) => item._id === config.level);
+      return {
+        level: config.level,
+        commissionPercentage: config.percentage,
+        totalEarned: match ? roundCurrency(match.totalAmount) : 0,
+        transactionsCount: match ? match.count : 0,
+      };
+    });
+
+    const user = await UserRepository.findById(userId);
+
+    return {
+      totalReferralIncome: user ? user.totalReferralIncome : 0,
+      directReferralsCount,
+      totalTeamSize,
+      levelBreakdown: breakdown,
+    };
   }
 }

@@ -11,6 +11,7 @@ import { HTTP_STATUS } from './constants/http.constants.js';
 import authRoutes from './routes/auth.routes.js';
 import investmentRoutes from './routes/investment.routes.js';
 import walletRoutes from './routes/wallet.routes.js';
+import referralRoutes from './routes/referral.routes.js';
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.get('/api/v1', (req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/investments', investmentRoutes);
 app.use('/api/v1/wallet', walletRoutes);
+app.use('/api/v1/referrals', referralRoutes);
 
 // Centralized error handling middleware
 app.use(errorHandler);

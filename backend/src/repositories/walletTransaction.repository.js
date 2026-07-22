@@ -31,13 +31,16 @@ export class WalletTransactionRepository {
       WalletTransaction.countDocuments(query),
     ]);
 
+    const totalPages = Math.ceil(total / limit) || 1;
     return {
       transactions,
       pagination: {
         total,
         page,
         limit,
-        pages: Math.ceil(total / limit) || 1,
+        totalPages,
+        hasNext: page < totalPages,
+        hasPrevious: page > 1,
       },
     };
   }
