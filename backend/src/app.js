@@ -8,6 +8,8 @@ import { errorHandler } from './middlewares/error.middleware.js';
 import { ApiResponse } from './utils/apiResponse.js';
 import { HTTP_STATUS } from './constants/http.constants.js';
 
+import authRoutes from './routes/auth.routes.js';
+
 const app = express();
 
 // Security HTTP headers
@@ -40,12 +42,14 @@ app.get('/health', (req, res) => {
     .json(new ApiResponse(HTTP_STATUS.OK, { uptime: process.uptime() }, 'Server is healthy'));
 });
 
-// Root API placeholder route
+// API v1 Routes
 app.get('/api/v1', (req, res) => {
   return res
     .status(HTTP_STATUS.OK)
     .json(new ApiResponse(HTTP_STATUS.OK, null, 'Enterprise ROI & Referral API v1.0'));
 });
+
+app.use('/api/v1/auth', authRoutes);
 
 // Centralized error handling middleware
 app.use(errorHandler);
