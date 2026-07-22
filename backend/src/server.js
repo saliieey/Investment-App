@@ -1,12 +1,16 @@
 import app from './app.js';
 import { connectDB } from './config/db.config.js';
 import { envConfig } from './config/env.config.js';
+import { initRoiCron } from './cron/roi.cron.js';
 import { logger } from './utils/logger.js';
 
 const startServer = async () => {
   try {
     // Connect to Database
     await connectDB();
+
+    // Initialize Midnight Daily ROI Scheduler
+    initRoiCron();
 
     const PORT = envConfig.port;
     const server = app.listen(PORT, () => {
